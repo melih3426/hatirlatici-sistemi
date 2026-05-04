@@ -10,10 +10,10 @@
     <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
 </head>
 <body>
-    <div id="status">Sistem Kontrol Ediliyor...</div>
+    <div id="status" style="font-family: sans-serif; padding: 20px;">Sistem Kontrol Ediliyor...</div>
 
     <script>
-        // 1. Kendi Firebase Yapılandırmanı Buraya Yapıştır
+        // Firebase Yapılandırman
         const firebaseConfig = {
             apiKey: "AIzaSyBfWrvz4i0pyG5BK22evHV8zsS98-oeIuE",
             authDomain: "hatirlatici-sistemi-2c2cb.firebaseapp.com",
@@ -23,22 +23,24 @@
             appId: "1:568170015267:web:99768281d5944998655f96"
         };
 
+        // Başlatma
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
-        emailjs.init("1RVcMqgUPYYBEpmgJ"); // Kendi EmailJS Public Key'in
+        emailjs.init("1RVcMqgUPYYBEpmgJ");
 
         async function checkAndSend() {
             const now = new Date();
             const statusDiv = document.getElementById("status");
+            console.log("Kontrol başlatıldı: " + now.toLocaleString());
 
             try {
-                // Sadece 'pending' (bekleyen) olanları çek
+                // Sadece 'pending' olanları getir
                 const snapshot = await db.collection("reminders")
                     .where("status", "==", "pending")
                     .get();
 
                 if (snapshot.empty) {
-                    statusDiv.innerText = "Gönderilecek yeni mesaj yok. " + now.toLocaleTimeString();
+                    statusDiv.innerText = "Gönderilecek yeni mesaj yok. Son kontrol: " + now.toLocaleTimeString();
                     return;
                 }
 
@@ -46,6 +48,7 @@
                     const data = doc.data();
                     const reminderTime = new Date(data.time);
 
+                    // Eğer zamanı geldiyse veya geçtiyse
                     if (reminderTime <= now) {
                         // Mail Gönderimi
                         await emailjs.send("service_ho6cnsk", "template_intl84h", {
@@ -54,21 +57,26 @@
                             reminder_time: reminderTime.toLocaleString('tr-TR')
                         });
 
-                        // Firestore Güncelleme (Tekrar gitmesin diye)
+                        // Firestore Güncelleme (Tekrar gitmemesi için durumu 'sent' yapıyoruz)
                         await db.collection("reminders").doc(doc.id).update({
                             status: "sent"
                         });
-                        console.log(data.title + " gönderildi.");
+                        
+                        console.log(data.title + " başarıyla gönderildi.");
                     }
                 }
-                statusDiv.innerText = "Kontrol tamamlandı ve mailler gönderildi. " + now.toLocaleTimeString();
+                statusDiv.innerText = "İşlem tamamlandı. Zamanı gelen mailler gönderildi. " + now.toLocaleTimeString();
             } catch (error) {
+                console.error("Hata:", error);
                 statusDiv.innerText = "Hata oluştu: " + error.message;
             }
         }
 
-        // Sayfa açılır açılmaz kontrolü başlat
-        checkAndSend();
+        // SAYFA YÜKLENDİĞİNDE OTOMATİK ÇALIŞTIR
+        window.addEventListener('load', () => {
+            // Kütüphanelerin tam yüklenmesi için 2 saniye bekleyip başlıyoruz
+            setTimeout(checkAndSend, 2000);
+        });
     </script>
 </body>
 </html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kayıt Ol - Hatırlatıcı</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <div class="login-card">
+        <h2>Yeni Hesap Oluştur</h2>
+        <p class="subtitle">Hatırlatıcı sistemine katılın</p>
+
+        <div class="input-group">
+            <label for="regEmail">E-posta Adresi</label>
+            <input type="email" id="regEmail" placeholder="ornek@mail.com" required>
+        </div>
+
+        <div class="input-group">
+            <label for="regPass">Şifre Oluştur</label>
+            <input type="password" id="regPass" placeholder="••••••••" required>
+        </div>
+
+        <div class="button-group">
+            <button type="button" onclick="handleRegister()" class="main-btn">Kayıt Ol</button>
+            <a href="index.html" class="secondary-btn" style="text-align: center; text-decoration: none; display: block; line-height: 40px;">Giriş Sayfasına Dön</a>
+        </div>
+
+        <div class="footer-text">
+            <span>Zaten bir hesabınız var mı?</span>
+            <a href="index.html">Giriş Yap</a>
+        </div>
+    </div>
+</div>
+
+<!-- 1. Firebase Kütüphanelerini Yükle -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+<!-- 2. Firebase Bağlantısı ve Kayıt Fonksiyonu -->
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyBfWrvz4i0pyG5BK22evHV8zsS98-oeIuE", 
+    authDomain: "hatirlatici-sistemi-2c2cb.firebaseapp.com",
+    projectId: "hatirlatici-sistemi-2c2cb",
+    storageBucket: "hatirlatici-sistemi-2c2cb.firebasestorage.app",
+    messagingSenderId: "568170015267",
+    appId: "1:568170015267:web:99768281d5944998655f96"
+  };
+
+  if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+  }
+  const db = firebase.firestore();
+
+  async function handleRegister() {
+    const email = document.getElementById("regEmail").value.trim();
+    const pass = document.getElementById("regPass").value.trim();
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!email || !pass) {
+        alert("Lütfen tüm alanları doldurun!");
+        return;
+    }
+
+    if (!emailPattern.test(email)) {
+        alert("Lütfen geçerli bir e-posta adresi giriniz!");
+        return;
+    }
+
+    try {
+        // Mükerrer kayıt kontrolü
+        const userRef = db.collection("users").where("email", "==", email);
+        const snapshot = await userRef.get();
+
+        if (!snapshot.empty) {
+            alert("Bu e-posta adresi zaten kayıtlı!");
+            return;
+        }
+
+        // Firestore'a kayıt
+        await db.collection("users").add({
+            email: email,
+            pass: pass, // Not: Gerçek projelerde şifreler açık tutulmaz ama şu anki mantık için uygun.
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        alert("Kayıt başarıyla tamamlandı! Giriş yapabilirsiniz.");
+        window.location.href = "index.html";
+        
+    } catch (error) {
+        console.error("Hata detayı:", error);
+        alert("Bağlantı hatası: " + error.message);
+    }
+  }
+</script>
+
+<!-- 3. Kendi scriptin -->
+<script src="script.js"></script>
+
+</body>
+</html>

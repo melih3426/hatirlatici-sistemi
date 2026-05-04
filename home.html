@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hatırlatıcılarım - Ana Sayfa</title>
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- EMAILJS KÜTÜPHANESİ (En Başta Yüklenmeli) -->
+    <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+    <script>
+        (function(){
+            // Buraya EmailJS Public Key'ini yazmalısın. script.js içinde varsa oradan da çalışır.
+            emailjs.init("YOUR_PUBLIC_KEY"); 
+        })();
+    </script>
+</head>
+<body>
+
+<div class="container">
+    <div class="login-card reminder-card">
+        <h2>Hatırlatıcılarım</h2>
+        <p class="subtitle">Yeni bir etkinlik veya görev ekleyin</p>
+
+        <div class="input-group">
+            <label for="reminderTitle">Hatırlatıcı Başlığı</label>
+            <input type="text" id="reminderTitle" placeholder="Örn: Diş Randevusu" required>
+        </div>
+
+        <div class="input-group">
+            <label for="reminderTime">Tarih ve Saat</label>
+            <input type="datetime-local" id="reminderTime" required>
+        </div>
+
+        <div class="button-group">
+            <button onclick="handleAddReminder()" class="main-btn">➕ Hatırlatıcı Ekle</button>
+            <button onclick="logout()" class="secondary-btn logout-btn">🚪 Çıkış Yap</button>
+        </div>
+
+        <hr style="margin: 25px 0; border: 0; border-top: 1px solid #eee;">
+
+        <!-- Hatırlatıcıların listelendiği alan -->
+        <div id="reminderList" class="reminder-list">
+            <p id="noReminderText" style="text-align: center; color: #888; font-size: 0.9em;">Yükleniyor...</p>
+        </div>
+    </div>
+</div>
+
+<!-- FIREBASE KÜTÜPHANELERİ -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+<script>
+  // FIREBASE AYARLARIN (Bozulmadı)
+  const firebaseConfig = {
+    apiKey: "AIzaSyBfWrvz4i0pyG5BK22evHV8zsS98-oeIuE", 
+    authDomain: "hatirlatici-sistemi-2c2cb.firebaseapp.com",
+    projectId: "hatirlatici-sistemi-2c2cb",
+    storageBucket: "hatirlatici-sistemi-2c2cb.firebasestorage.app",
+    messagingSenderId: "568170015267",
+    appId: "1:568170015267:web:99768281d5944998655f96"
+  };
+
+  if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+  }
+  const db = firebase.firestore();
+
+  const loggedInUserEmail = localStorage.getItem("loggedInUser");
+  if (!loggedInUserEmail) {
+      window.location.href = "index.html";
+  }
+
+  // --- BULUTA HATIRLATICI EKLEME ---
+  async function handleAddReminder() {
+      const title = document.getElementById("reminderTitle").value;
+      const time = document.getElementById("reminderTime").value;
+
+      if (!title || !time) {
+          alert("Lütfen tüm alanları doldurun!");
+          return;
+      }
+
+      try {
+          await db.collection("reminders").add({
+              userEmail: loggedInUserEmail,
+              title: title,
+              time: time,
+              status: "pending",
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+
+          document.getElementById("reminderTitle").value = "";
+          document.getElementById("reminderTime").value = "";
+          console.log("Hatırlatıcı eklendi.");
+      } catch (error) {
+          console.error("Hata:", error);
+          alert("Kaydedilemedi!");
+      }
+  }
+
+  // --- LİSTELEME VE SİLME ---
+  function loadReminders() {
+      const listDiv = document.getElementById("reminderList");
+      
+      db.collection("reminders")
+        .where("userEmail", "==", loggedInUserEmail)
+        .orderBy("time", "asc")
+        .onSnapshot((snapshot) => {
+            listDiv.innerHTML = "";
+            if (snapshot.empty) {
+                listDiv.innerHTML = '<p style="text-align: center; color: #888; font-size: 0.9em;">Henüz bir hatırlatıcı eklemediniz.</p>';
+                return;
+            }
+
+            snapshot.forEach((doc) => {
+                const data = doc.data();
+                const docId = doc.id;
+                
+                const item = document.createElement("div");
+                item.className = "reminder-item";
+                item.style = "display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #f0f0f0; background: white; margin-bottom: 5px; border-radius: 8px;";
+                
+                item.innerHTML = `
+                    <div>
+                        <strong>${data.title}</strong><br>
+                        <small>${new Date(data.time).toLocaleString('tr-TR')}</small>
+                    </div>
+                    <button onclick="deleteReminder('${docId}')" style="background: #ff4d4d; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">
+                        🗑️ Sil
+                    </button>
+                `;
+                listDiv.appendChild(item);
+            });
+        });
+  }
+
+  async function deleteReminder(docId) {
+      if (confirm("Bu hatırlatıcıyı silmek istediğinize emin misiniz?")) {
+          try {
+              await db.collection("reminders").doc(docId).delete();
+          } catch (error) {
+              console.error("Silme hatası:", error);
+              alert("Silinemedi!");
+          }
+      }
+  }
+
+  loadReminders();
+
+  function logout() {
+      localStorage.removeItem("loggedInUser");
+      window.location.href = "index.html";
+  }
+</script>
+
+<!-- KENDİ SCRIPT DOSYAN (En Sonda) -->
+<script src="script.js"></script>
+
+</body>
+</html>

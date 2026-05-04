@@ -1,0 +1,172 @@
+/* Genel Ayarlar */
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.container {
+    width: 100%;
+    max-width: 450px;
+    padding: 20px;
+}
+
+/* Kart Yapısı */
+.login-card {
+    background: white;
+    padding: 35px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+h2 { margin-bottom: 10px; color: #333; }
+.subtitle { color: #666; margin-bottom: 25px; font-size: 14px; }
+
+/* İnput Alanları */
+.input-group {
+    text-align: left;
+    margin-bottom: 15px;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: #444;
+    font-size: 14px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-sizing: border-box;
+    font-size: 14px;
+    outline: none;
+}
+
+.input-group input:focus {
+    border-color: #4facfe;
+    box-shadow: 0 0 5px rgba(79, 172, 254, 0.3);
+}
+
+/* Buton Grupları (Butonların düzgün dizilmesi için) */
+.button-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+/* Ana Buton */
+.main-btn {
+    width: 100%;
+    padding: 14px;
+    background-color: #2575fc;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.main-btn:hover { 
+    background-color: #1a5ed8; 
+    transform: translateY(-1px);
+}
+
+/* İkincil Buton */
+.secondary-btn {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #2575fc;
+    color: #2575fc;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    box-sizing: border-box;
+    text-align: center;
+    cursor: pointer;
+    background: white;
+    transition: 0.3s;
+}
+
+.secondary-btn:hover {
+    background-color: #f0f7ff;
+}
+
+/* Çıkış ve Silme Butonları */
+.logout-btn {
+    border-color: #ff4d4d;
+    color: #ff4d4d;
+}
+
+.logout-btn:hover {
+    background-color: #ff4d4d;
+    color: white;
+}
+
+/* Hatırlatıcı Listesi Tasarımı */
+.reminder-list {
+    margin-top: 20px;
+    max-height: 300px; /* Çok hatırlatıcı olursa sayfa uzamasın */
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+.reminder-item {
+    background: #f8f9fa;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    border-left: 4px solid #2575fc;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-align: left;
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.reminder-info strong { display: block; color: #333; font-size: 15px; }
+.reminder-info small { color: #777; font-size: 12px; }
+
+.delete-btn {
+    background: #ff4d4d;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: 0.2s;
+}
+
+.delete-btn:hover { background: #cc0000; }
+
+.footer-text {
+    margin-top: 20px;
+    font-size: 13px;
+    color: #777;
+}
+
+.footer-text a {
+    color: #2575fc;
+    text-decoration: none;
+    font-weight: bold;
+}

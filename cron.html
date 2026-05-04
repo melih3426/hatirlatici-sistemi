@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistem Kontrolcü</title>
+    <!-- Firebase Bağlantısı -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <!-- EmailJS Bağlantısı -->
+    <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+</head>
+<body>
+    <div id="status">Sistem Kontrol Ediliyor...</div>
+
+    <script>
+        // 1. Kendi Firebase Yapılandırmanı Buraya Yapıştır
+        const firebaseConfig = {
+            apiKey: "AIzaSyBfWrvz4i0pyG5BK22evHV8zsS98-oeIuE",
+            authDomain: "hatirlatici-sistemi-2c2cb.firebaseapp.com",
+            projectId: "hatirlatici-sistemi-2c2cb",
+            storageBucket: "hatirlatici-sistemi-2c2cb.firebasestorage.app",
+            messagingSenderId: "568170015267",
+            appId: "1:568170015267:web:99768281d5944998655f96"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        emailjs.init("1RVcMqgUPYYBEpmgJ"); // Kendi EmailJS Public Key'in
+
+        async function checkAndSend() {
+            const now = new Date();
+            const statusDiv = document.getElementById("status");
+
+            try {
+                // Sadece 'pending' (bekleyen) olanları çek
+                const snapshot = await db.collection("reminders")
+                    .where("status", "==", "pending")
+                    .get();
+
+                if (snapshot.empty) {
+                    statusDiv.innerText = "Gönderilecek yeni mesaj yok. " + now.toLocaleTimeString();
+                    return;
+                }
+
+                for (let doc of snapshot.docs) {
+                    const data = doc.data();
+                    const reminderTime = new Date(data.time);
+
+                    if (reminderTime <= now) {
+                        // Mail Gönderimi
+                        await emailjs.send("service_ho6cnsk", "template_intl84h", {
+                            to_email: data.userEmail,
+                            reminder_title: data.title,
+                            reminder_time: reminderTime.toLocaleString('tr-TR')
+                        });
+
+                        // Firestore Güncelleme (Tekrar gitmesin diye)
+                        await db.collection("reminders").doc(doc.id).update({
+                            status: "sent"
+                        });
+                        console.log(data.title + " gönderildi.");
+                    }
+                }
+                statusDiv.innerText = "Kontrol tamamlandı ve mailler gönderildi. " + now.toLocaleTimeString();
+            } catch (error) {
+                statusDiv.innerText = "Hata oluştu: " + error.message;
+            }
+        }
+
+        // Sayfa açılır açılmaz kontrolü başlat
+        checkAndSend();
+    </script>
+</body>
+</html>
